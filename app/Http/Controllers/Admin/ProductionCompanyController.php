@@ -10,7 +10,7 @@ class ProductionCompanyController extends Controller
 {
     public function index()
     {
-        $companies = ProductionCompany::latest()->paginate(10);
+        $companies = ProductionCompany::latest()->paginate(15);
         return view('admin.production-companies.index', compact('companies'));
     }
 

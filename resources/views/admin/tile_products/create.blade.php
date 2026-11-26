@@ -8,7 +8,7 @@
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3 mb-md-4">
         <div>
             <h4 class="fw-bold mb-1 fs-5 fs-md-4">Add Product</h4>
-            <p class="text-muted fs-7 mb-0">Dynamic product entry supporting Tiles, Sanitaryware, Sinks, and Paste.</p>
+            <p class="text-muted fs-7 mb-0">Dynamic product entry supporting Tiles, Tile Paste, Sink, Sanitaryware, and Tile Grout.</p>
         </div>
         <div>
             <a href="{{ route('admin.tile-products.index') }}" class="btn btn-outline-secondary btn-sm w-100 w-sm-auto px-3">
@@ -45,7 +45,7 @@
                         <div class="row g-3">
                             <div class="col-12 col-md-8">
                                 <label for="product_name" class="form-label fw-semibold fs-7">Product Name <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control form-control-lg form-control-md-sm fs-6 fs-md-7 @error('product_name') is-invalid @enderror" id="product_name" name="product_name" value="{{ old('product_name') }}" placeholder="e.g. Ceramic Wash Basin, Kitchen Sink, or Floor Tile" required>
+                                <input type="text" class="form-control form-control-lg form-control-md-sm fs-6 fs-md-7 @error('product_name') is-invalid @enderror" id="product_name" name="product_name" value="{{ old('product_name') }}" placeholder="e.g. Ceramic Wash Basin, Kitchen Sink, Floor Tile, or Grout" required>
                                 @error('product_name')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -87,15 +87,15 @@
                     </div>
                 </div>
 
-                <!-- 2. Product Type First, then Dynamic Fields -->
+                <!-- 2. Product Type & Specifications (Company-First Hierarchies) -->
                 <div class="card border-0 shadow-sm rounded-3 mb-3 mb-md-4">
                     <div class="card-header bg-white py-3 border-bottom-0">
                         <h6 class="fw-bold mb-0 text-dark fs-6"><i class="bi bi-diagram-3 me-2 text-primary"></i>Product Type & Specifications</h6>
                     </div>
                     <div class="card-body pt-0">
                         <div class="row g-3">
-                            <!-- Product Type Placed First -->
-                            <div class="col-12 col-md-4">
+                            <!-- Product Type -->
+                            <div class="col-12 col-md-6">
                                 <label for="product_type_id" class="form-label fw-semibold fs-7">Product Type <span class="text-danger">*</span></label>
                                 <select class="form-select form-select-lg form-select-md-sm fs-6 fs-md-7" id="product_type_id" name="product_type_id" required onchange="handleProductTypeChange(this)">
                                     <option value="" disabled selected>Select Product Type</option>
@@ -106,9 +106,20 @@
                                     @endforeach
                                 </select>
                             </div>
+
+                            <!-- Production Company (First in all hierarchies) -->
+                            <div class="col-12 col-md-6">
+                                <label for="production_company_id" class="form-label fw-semibold fs-7">Production Company <span class="text-danger">*</span></label>
+                                <select class="form-select form-select-lg form-select-md-sm fs-6 fs-md-7" id="production_company_id" name="production_company_id" required>
+                                    <option value="">Select Company</option>
+                                    @foreach($productionCompanies as $company)
+                                        <option value="{{ $company->id }}" {{ old('production_company_id') == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
 
-                        <!-- DYNAMIC CONTAINER A: Tile Specifications (Shown for Tiles) -->
+                        <!-- DYNAMIC CONTAINER A: Tiles Hierarchy (Company -> Categories -> Size -> Types) -->
                         <div id="tileFieldsContainer" class="row g-3 mt-2 d-none">
                             <div class="col-12 col-md-4">
                                 <label for="tile_category_id" class="form-label fw-semibold fs-7">Category <span class="text-danger">*</span></label>
@@ -116,6 +127,16 @@
                                     <option value="">Select Category</option>
                                     @foreach($categories as $category)
                                         <option value="{{ $category->id }}" {{ old('tile_category_id') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label for="tile_size_id" class="form-label fw-semibold fs-7">Size <span class="text-danger">*</span></label>
+                                <select class="form-select" id="tile_size_id" name="tile_size_id">
+                                    <option value="">Select Size</option>
+                                    @foreach($sizes as $size)
+                                        <option value="{{ $size->id }}" {{ old('tile_size_id') == $size->id ? 'selected' : '' }}>{{ $size->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -129,35 +150,55 @@
                                     @endforeach
                                 </select>
                             </div>
-
-                            <div class="col-12 col-md-4">
-                                <label for="tile_size_id" class="form-label fw-semibold fs-7">Tile Size <span class="text-danger">*</span></label>
-                                <select class="form-select" id="tile_size_id" name="tile_size_id">
-                                    <option value="">Select Size</option>
-                                    @foreach($sizes as $size)
-                                        <option value="{{ $size->id }}" {{ old('tile_size_id') == $size->id ? 'selected' : '' }}>{{ $size->name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
                         </div>
 
-                        <!-- DYNAMIC CONTAINER B: Tile Paste Weightage (Shown for Paste/Chemical) -->
+                        <!-- DYNAMIC CONTAINER B: Tile Paste & Tile Grout Hierarchy (Company -> Weight -> Types) -->
                         <div id="pasteFieldsContainer" class="row g-3 mt-2 d-none">
                             <div class="col-12 col-md-6">
-                                <label for="weightage" class="form-label fw-semibold fs-7">Weightage / Packaging <span class="text-danger">*</span></label>
+                                <label for="weightage" class="form-label fw-semibold fs-7">Weight / Packaging <span class="text-danger">*</span></label>
                                 <select class="form-select" id="weightage" name="weightage">
-                                    <option value="">Select Weightage</option>
+                                    <option value="">Select Weight</option>
+                                    <option value="1kg" {{ old('weightage') == '1kg' ? 'selected' : '' }}>1 KG</option>
+                                    <option value="5kg" {{ old('weightage') == '5kg' ? 'selected' : '' }}>5 KG</option>
+                                    <option value="10kg" {{ old('weightage') == '10kg' ? 'selected' : '' }}>10 KG</option>
                                     <option value="20kg" {{ old('weightage') == '20kg' ? 'selected' : '' }}>20 KG</option>
                                     <option value="30kg" {{ old('weightage') == '30kg' ? 'selected' : '' }}>30 KG</option>
                                     <option value="40kg" {{ old('weightage') == '40kg' ? 'selected' : '' }}>40 KG</option>
                                     <option value="50kg" {{ old('weightage') == '50kg' ? 'selected' : '' }}>50 KG</option>
                                 </select>
                             </div>
+                            <div class="col-12 col-md-6">
+                                <label for="paste_type_id" class="form-label fw-semibold fs-7">Type <span class="text-danger">*</span></label>
+                                <select class="form-select" id="paste_type_id" name="tile_type_id">
+                                    <option value="">Select Type</option>
+                                    @foreach($types as $type)
+                                        <option value="{{ $type->id }}" {{ old('tile_type_id') == $type->id ? 'selected' : '' }}>{{ $type->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
                         </div>
 
-                        <!-- DYNAMIC CONTAINER C: Sanitaryware / Sink Info (Shown for Sanitaryware/Sinks) -->
+                        <!-- DYNAMIC CONTAINER C: Sink & Sanitaryware Hierarchy (Company -> Size -> Category) -->
                         <div id="sanitarywareFieldsContainer" class="row g-3 mt-2 d-none">
-                            <div class="col-12 col-md-6">
+                            <div class="col-12 col-md-4">
+                                <label for="sanitary_size_id" class="form-label fw-semibold fs-7">Size <span class="text-danger">*</span></label>
+                                <select class="form-select" id="sanitary_size_id" name="tile_size_id">
+                                    <option value="">Select Size</option>
+                                    @foreach($sizes as $size)
+                                        <option value="{{ $size->id }}" {{ old('tile_size_id') == $size->id ? 'selected' : '' }}>{{ $size->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label for="sanitary_category_id" class="form-label fw-semibold fs-7">Category <span class="text-danger">*</span></label>
+                                <select class="form-select" id="sanitary_category_id" name="tile_category_id">
+                                    <option value="">Select Category</option>
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id }}" {{ old('tile_category_id') == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-4">
                                 <label for="finish_type" class="form-label fw-semibold fs-7">Finish / Material</label>
                                 <input type="text" class="form-control" id="finish_type" name="finish_type" value="{{ old('finish_type') }}" placeholder="e.g. Glossy Ceramic, Stainless Steel">
                             </div>
@@ -191,7 +232,7 @@
                                 @enderror
                             </div>
 
-                            <!-- Added Box Coverage -->
+                            <!-- Box Coverage -->
                             <div class="col-12 col-sm-6">
                                 <label for="box_coverage_sqft" class="form-label fw-semibold fs-7">Box Coverage (Sq. Ft.)</label>
                                 <input type="text" class="form-control @error('box_coverage_sqft') is-invalid @enderror" id="box_coverage_sqft" name="box_coverage_sqft" value="{{ old('box_coverage_sqft') }}" placeholder="e.g. 15.5">
@@ -200,7 +241,7 @@
                                 @enderror
                             </div>
 
-                            <!-- Added Pieces Per Box -->
+                            <!-- Pieces Per Box -->
                             <div class="col-12 col-sm-6">
                                 <label for="pieces_per_box" class="form-label fw-semibold fs-7">Pieces Per Box</label>
                                 <input type="number" class="form-control @error('pieces_per_box') is-invalid @enderror" id="pieces_per_box" name="pieces_per_box" value="{{ old('pieces_per_box') }}" min="1" placeholder="e.g. 4">
@@ -220,15 +261,6 @@
                         <h6 class="fw-bold mb-0 text-dark fs-6"><i class="bi bi-geo-alt me-2 text-primary"></i>Storage Location</h6>
                     </div>
                     <div class="card-body pt-0">
-                        <div class="mb-3">
-                            <label for="production_company_id" class="form-label fw-semibold fs-7">Production Company</label>
-                            <select class="form-select" id="production_company_id" name="production_company_id">
-                                <option value="">Select Company</option>
-                                @foreach($productionCompanies as $company)
-                                    <option value="{{ $company->id }}" {{ old('production_company_id') == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
                         <div class="mb-3">
                             <label for="godown_id" class="form-label fw-semibold fs-7">Godown / Warehouse</label>
                             <select class="form-select" id="godown_id" name="godown_id">
@@ -312,27 +344,37 @@
         const tileType = document.getElementById('tile_type_id');
         const tileSize = document.getElementById('tile_size_id');
         const weightage = document.getElementById('weightage');
+        const sanitarySize = document.getElementById('sanitary_size_id');
+        const sanitaryCategory = document.getElementById('sanitary_category_id');
 
-        // Reset all containers
-        tileContainer.classList.add('d-none');
-        pasteContainer.classList.add('d-none');
-        sanitarywareContainer.classList.add('d-none');
-        tileCategory.removeAttribute('required');
-        tileType.removeAttribute('required');
-        tileSize.removeAttribute('required');
-        weightage.removeAttribute('required');
+        // Reset all containers & required states
+        if (tileContainer) tileContainer.classList.add('d-none');
+        if (pasteContainer) pasteContainer.classList.add('d-none');
+        if (sanitarywareContainer) sanitarywareContainer.classList.add('d-none');
 
-        if (typeName.includes('paste') || typeName.includes('adhesive') || typeName.includes('chemical')) {
-            pasteContainer.classList.remove('d-none');
-            weightage.setAttribute('required', 'required');
+        if (tileCategory) tileCategory.removeAttribute('required');
+        if (tileType) tileType.removeAttribute('required');
+        if (tileSize) tileSize.removeAttribute('required');
+        if (weightage) weightage.removeAttribute('required');
+        if (sanitarySize) sanitarySize.removeAttribute('required');
+        if (sanitaryCategory) sanitaryCategory.removeAttribute('required');
+
+        if (typeName.includes('paste') || typeName.includes('adhesive') || typeName.includes('chemical') || typeName.includes('grout')) {
+            // Tile Paste / Tile Grout: Company -> Weight -> Types
+            if (pasteContainer) pasteContainer.classList.remove('d-none');
+            if (weightage) weightage.setAttribute('required', 'required');
+            if (tileType) tileType.setAttribute('required', 'required');
         } else if (typeName.includes('sanitary') || typeName.includes('sink') || typeName.includes('basin')) {
-            sanitarywareContainer.classList.remove('d-none');
+            // Sink / Sanitaryware: Company -> Size -> Category
+            if (sanitarywareContainer) sanitarywareContainer.classList.remove('d-none');
+            if (sanitarySize) sanitarySize.setAttribute('required', 'required');
+            if (sanitaryCategory) sanitaryCategory.setAttribute('required', 'required');
         } else {
-            // Default to Tiles specs
-            tileContainer.classList.remove('d-none');
-            tileCategory.setAttribute('required', 'required');
-            tileType.setAttribute('required', 'required');
-            tileSize.setAttribute('required', 'required');
+            // Default to Tiles: Company -> Categories -> Size -> Types
+            if (tileContainer) tileContainer.classList.remove('d-none');
+            if (tileCategory) tileCategory.setAttribute('required', 'required');
+            if (tileSize) tileSize.setAttribute('required', 'required');
+            if (tileType) tileType.setAttribute('required', 'required');
         }
     }
 

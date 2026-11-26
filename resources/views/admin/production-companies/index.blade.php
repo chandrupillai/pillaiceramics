@@ -3,7 +3,7 @@
 @section('content')
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="fw-bold">Production Companies</h3>
+        <h3 class="fw-bold mb-0">Production Companies</h3>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCompanyModal">
             + Add Company
         </button>
@@ -12,6 +12,17 @@
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <ul class="mb-0">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
@@ -32,7 +43,7 @@
                     <tbody>
                         @forelse($companies as $company)
                             <tr>
-                                <td>{{ $loop->iteration }}</td>
+                                <td>{{ method_exists($companies, 'firstItem') && $companies->firstItem() ? $companies->firstItem() + $loop->index : $loop->iteration }}</td>
                                 <td class="fw-bold">{{ $company->name }}</td>
                                 <td>{{ $company->location }}</td>
                                 <td>
@@ -43,13 +54,14 @@
                                     @endif
                                 </td>
                                 <td class="text-end pe-3">
-                                    <button class="btn btn-sm btn-outline-primary" 
-                                            data-bs-toggle="modal" 
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-primary"
+                                            data-bs-toggle="modal"
                                             data-bs-target="#editCompanyModal{{ $company->id }}">
                                         Edit
                                     </button>
-                                    <form action="{{ route('admin.production-companies.destroy', $company->id) }}" 
-                                          method="POST" 
+                                    <form action="{{ route('admin.production-companies.destroy', $company->id) }}"
+                                          method="POST"
                                           class="d-inline"
                                           onsubmit="return confirm('Are you sure?');">
                                         @csrf
@@ -101,6 +113,19 @@
                 </table>
             </div>
         </div>
+
+        @if(method_exists($companies, 'hasPages') && $companies->hasPages())
+            <div class="card-footer bg-white border-top py-3">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                    <div class="text-muted small">
+                        Showing <strong>{{ $companies->firstItem() }}</strong> to <strong>{{ $companies->lastItem() }}</strong> of <strong>{{ $companies->total() }}</strong> companies
+                    </div>
+                    <div>
+                        {{ $companies->withQueryString()->onEachSide(1)->links('pagination::bootstrap-5') }}
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 </div>
 

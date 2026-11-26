@@ -501,4 +501,20 @@ class DailySaleController extends Controller
             'data'   => $sales,
         ]);
     }
+
+    public function getDealersByStaff(Request $request)
+{
+    $request->validate(['staff_id' => 'required|integer']);
+    
+    $dealers = User::where('created_by', $request->staff_id)
+        ->where('is_active', 1)
+        ->select('id', 'name', 'shop_name', 'phone')
+        ->orderBy('name')
+        ->get();
+
+    return response()->json([
+        'status' => true,
+        'data' => $dealers,
+    ]);
+}
 }

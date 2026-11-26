@@ -27,8 +27,7 @@ class ProductTypeController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name'      => 'required|string|max:255|unique:product_types,name',
-            'status'    => 'required|string|max:50',
+            'name'      => 'required|string|max:255|unique:product_types,name',            
             'flag'      => 'nullable|string|max:50',
             'is_active' => 'nullable|boolean',
         ]);
@@ -56,8 +55,7 @@ class ProductTypeController extends Controller
     public function update(Request $request, ProductType $productType)
     {
         $validated = $request->validate([
-            'name'      => 'required|string|max:255|unique:product_types,name,' . $productType->id,
-            'status'    => 'required|string|max:50',
+            'name'      => 'required|string|max:255|unique:product_types,name,' . $productType->id,            
             'flag'      => 'nullable|string|max:50',
             'is_active' => 'nullable|boolean',
         ]);

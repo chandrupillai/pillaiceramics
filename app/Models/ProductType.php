@@ -17,6 +17,7 @@ class ProductType extends Model
         'slug',
         'flag',
         'is_active',
+        'status'
     ];
 
     public function products()

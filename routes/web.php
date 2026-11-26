@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{PageController, SitemapController};
 use App\Http\Controllers\Admin\{AdminAuthController, StaffCustomerController, ShopController, GodownController, DashboardController, TileCategoryController, TileTypeController};
 use App\Http\Controllers\Admin\{UserController, ProductionCompanyController, AdminEnquiryController, QuotationController, TileSizeController, TileProductController, CompanyController};
-use App\Http\Controllers\Admin\{LocationController, DailyOfferController, DailySaleController, ProductTypeController};
+use App\Http\Controllers\Admin\{LocationController, DailyOfferController, DailySaleController,TileCataloguePdfController, ProductTypeController};
 use App\Http\Controllers\Api\{DealerEnquiryController};
 
 /*
@@ -35,6 +35,11 @@ Route::get('/shops/{slug}', [PageController::class, 'locationDetail'])->name('fr
 | Public Admin Auth Routes (Guest Only)
 |--------------------------------------------------------------------------
 */
+
+// Global fallback login route for expired sessions (redirects to admin login)
+Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
+
 Route::prefix('admin')->name('admin.')->middleware('guest')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'login'])->name('login.submit');
@@ -95,6 +100,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin,ad
         Route::resource('users', UserController::class);
     });
 
+    Route::get('/tile-products/import', [TileProductController::class, 'showImportForm'])
+        ->name('tile-products.import.form');
+    Route::post('tile-products/import', [TileProductController::class, 'importCsv'])
+        ->name('tile-products.import');
+    Route::get('/tile-products/import/sample', [TileProductController::class, 'downloadSampleCsv'])
+        ->name('tile-products.import.sample');
+    
     Route::resource('shops', ShopController::class);
 
     // Godown Routes
@@ -133,7 +145,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin,ad
     Route::get('/product-types/fetch', [ProductTypeController::class, 'fetch'])->name('product-types.fetch');
     // Product Types Routes
     Route::resource('product-types', ProductTypeController::class);
-    
+
     // Daily Sales Reports Routes
     Route::get('/daily-sales/reports', [DailySaleController::class, 'reports'])->name('sales.reports');
     Route::get('/daily-sales/reports/fetch', [DailySaleController::class, 'fetchReports'])->name('sales.reports.fetch');
@@ -147,6 +159,19 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin,ad
     Route::get('/whole-sales/{billShopName}/edit', [DailySaleController::class, 'wholeSalesEdit'])->name('whole-sales.edit');
     Route::put('/whole-sales/{billShopName}', [DailySaleController::class, 'wholeSalesUpdate'])->name('whole-sales.update');
     Route::get('/whole-sales/{billShopName}/show', [DailySaleController::class, 'wholeSalesShow'])->name('whole-sales.show');
+Route::get('/sales/dealers-by-staff', [DailySaleController::class, 'getDealersByStaff'])
+    ->name('sales.dealers-by-staff');
+
+    
+
+
+    Route::get('/tile-catalogue-pdf', [TileCataloguePdfController::class, 'index'])
+        ->name('tile-catalogue-pdf.index');
+    Route::get('/tile-catalogue-pdf/products-by-size', [TileCataloguePdfController::class, 'getProductsBySize'])
+        ->name('tile-catalogue-pdf.products-by-size');
+    Route::post('/tile-catalogue-pdf/generate', [TileCataloguePdfController::class, 'generate'])
+        ->name('tile-catalogue-pdf.generate');
+
     // Staff Portal Group
     Route::middleware(['role:staff,sales_person'])->prefix('staff')->name('staff.')->group(function () {
         Route::get('/dealers', [StaffCustomerController::class, 'index'])->name('dealers.index')->defaults('type', 'dealer');

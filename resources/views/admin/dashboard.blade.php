@@ -70,7 +70,7 @@
         <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <span class="text-muted fs-7 fw-medium">4*2 Total </span>
+                    <span class="text-muted fs-7 fw-medium">Total Stocks </span>
                     <h3 class="fw-bold mt-1 mb-0">{{ $stats['total_4x2_stock'] }}</h3>
                     <small class="text-warning fs-8 fw-semibold"><i class="bi bi-exclamation-triangle-fill"></i> Attention Needed</small>
                 </div>

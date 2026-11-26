@@ -27,12 +27,11 @@
                     <th>Slug</th>
                     <th>Status</th>
                     <th>Flag</th>
-                    <th>Active</th>
                     <th class="text-end pe-3">Actions</th>
                 </tr>
             </thead>
             <tbody id="productTypesTableBody">
-                <tr><td colspan="7" class="text-center py-4 text-muted">Loading product types...</td></tr>
+                <tr><td colspan="6" class="text-center py-4 text-muted">Loading product types...</td></tr>
             </tbody>
         </table>
     </div>
@@ -60,20 +59,19 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold fs-7 text-secondary">Status</label>
-                            <select name="status" id="typeStatus" class="form-select bg-light">
-                                <option value="active">Active</option>
-                                <option value="inactive">Inactive</option>
+                            <select name="is_active" id="typeStatus" class="form-select bg-light">
+                                <option value="1">Active</option>
+                                <option value="0">Inactive</option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold fs-7 text-secondary">Flag</label>
-                            <input type="text" name="flag" id="typeFlag" class="form-control bg-light" placeholder="e.g. Featured">
+                            <select name="flag" id="typeFlag" class="form-select bg-light">
+                                <option value="0">Select</option>
+                                <option value="1">Show</option>
+                                <option value="2">Hide</option>
+                            </select>
                         </div>
-                    </div>
-
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" name="is_active" id="typeIsActive" value="1" checked>
-                        <label class="form-check-label fw-semibold fs-7 text-secondary" for="typeIsActive">Is Active</label>
                     </div>
 
                 </div>
@@ -109,26 +107,34 @@
     function renderTable(items) {
         const tbody = document.getElementById('productTypesTableBody');
         if (items.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No product types found.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No product types found.</td></tr>';
             return;
         }
 
-        tbody.innerHTML = items.map((item, index) => `
-            <tr>
-                <td class="ps-3">${index + 1}</td>
-                <td><span class="fw-bold text-dark">${item.name}</span></td>
-                <td><code class="text-muted">${item.slug}</code></td>
-                <td><span class="badge bg-${item.status === 'active' ? 'success' : 'secondary'}-subtle text-${item.status === 'active' ? 'success' : 'secondary'} border">${item.status}</span></td>
-                <td>${item.flag ? `<span class="badge bg-info-subtle text-info border">${item.flag}</span>` : '<span class="text-muted">N/A</span>'}</td>
-                <td>
-                    <span class="badge bg-${item.is_active ? 'success' : 'danger'}">${item.is_active ? 'Yes' : 'No'}</span>
-                </td>
-                <td class="text-end pe-3">
-                    <button onclick="openEditModal(${item.id})" class="btn btn-sm btn-light border text-primary me-1"><i class="bi bi-pencil-fill"></i></button>
-                    <button onclick="deleteProductType(${item.id})" class="btn btn-sm btn-light border text-danger"><i class="bi bi-trash-fill"></i></button>
-                </td>
-            </tr>
-        `).join('');
+        tbody.innerHTML = items.map((item, index) => {
+            let flagBadge = '<span class="text-muted">None</span>';
+            if (item.flag == 1) {
+                flagBadge = '<span class="badge bg-success-subtle text-success border">Show (1)</span>';
+            } else if (item.flag == 2) {
+                flagBadge = '<span class="badge bg-danger-subtle text-danger border">Hide (2)</span>';
+            }
+
+            const isActive = item.is_active == 1 || item.is_active === 'active' || item.is_active == 1;
+
+            return `
+                <tr>
+                    <td class="ps-3">${index + 1}</td>
+                    <td><span class="fw-bold text-dark">${item.name}</span></td>
+                    <td><code class="text-muted">${item.slug}</code></td>
+                    <td><span class="badge bg-${isActive ? 'success' : 'secondary'}-subtle text-${isActive ? 'success' : 'secondary'} border">${isActive ? 'Active' : 'Inactive'}</span></td>
+                    <td>${flagBadge}</td>
+                    <td class="text-end pe-3">
+                        <button onclick="openEditModal(${item.id})" class="btn btn-sm btn-light border text-primary me-1"><i class="bi bi-pencil-fill"></i></button>
+                        <button onclick="deleteProductType(${item.id})" class="btn btn-sm btn-light border text-danger"><i class="bi bi-trash-fill"></i></button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
     }
 
     function openCreateModal() {
@@ -148,9 +154,8 @@
                     const item = res.data;
                     document.getElementById('productTypeId').value = item.id;
                     document.getElementById('typeName').value = item.name;
-                    document.getElementById('typeStatus').value = item.status;
-                    document.getElementById('typeFlag').value = item.flag || '';
-                    document.getElementById('typeIsActive').checked = item.is_active == 1;
+                    document.getElementById('typeStatus').value = (item.status !== undefined && item.status !== null) ? item.status : (item.is_active ?? 1);
+                    document.getElementById('typeFlag').value = item.flag ?? 0;
 
                     document.getElementById('modalTitle').innerText = 'Edit Product Type';
                     document.getElementById('saveBtn').innerText = 'Update Type';
@@ -168,7 +173,6 @@
 
         const formData = new FormData(e.target);
         const data = Object.fromEntries(formData.entries());
-        data.is_active = document.getElementById('typeIsActive').checked ? 1 : 0;
 
         fetch(url, {
             method: method,

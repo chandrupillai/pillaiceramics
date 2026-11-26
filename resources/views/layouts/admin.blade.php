@@ -164,6 +164,13 @@
                                 <span>Add Product</span>
                             </a>
                         </li>
+                        <li class="nav-item">
+    <a class="nav-link {{ request()->routeIs('admin.tile-catalogue-pdf.*') ? 'active' : '' }}"
+       href="{{ route('admin.tile-catalogue-pdf.index') }}">
+        <i class="bi bi-file-earmark-pdf-fill me-2"></i>
+        <span>Tile Catalogue PDF</span>
+    </a>
+</li>
                     </ul>
                 </div>
             </li>

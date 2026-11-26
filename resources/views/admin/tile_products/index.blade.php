@@ -32,6 +32,11 @@
                 <i class="bi bi-plus-circle-fill me-1"></i>
                 Add Product
             </a>
+            <a href="{{ route('admin.tile-products.import.form') }}"
+        class="btn btn-outline-primary btn-sm px-3">
+        <i class="bi bi-file-earmark-arrow-up-fill me-1"></i>
+        Bulk Import CSV
+    </a>
         </div>
     </div>
 
