@@ -115,7 +115,7 @@
         <div class="d-flex align-items-center justify-content-between p-3 border-bottom border-secondary border-opacity-25">
             <a href="{{ route('admin.dashboard') }}" class="text-decoration-none d-flex align-items-center justify-content-center w-100 py-1">
                 @if($layoutCompany && !empty($layoutCompany->logo))
-                    <img src="{{ asset('storage/' . $layoutCompany->logo) }}" alt="{{ $layoutCompany->company_name ?? 'Logo' }}" style="max-height: 65px; width: auto; object-fit: contain;">
+                    <img src="{{ asset('storage/' . $layoutCompany->logo) }}" alt="{{ $layoutCompany->company_name ?? 'Logo' }}" style="max-height: 65px; width: auto; object-fit: contain;width: 100%;">
                 @else
                     <span class="fs-4 fw-bold text-white">{{ $layoutCompany->company_name ?? 'Pillai Ceramics' }}</span>
                 @endif
@@ -169,6 +169,27 @@
        href="{{ route('admin.tile-catalogue-pdf.index') }}">
         <i class="bi bi-file-earmark-pdf-fill me-2"></i>
         <span>Tile Catalogue PDF</span>
+    </a>
+</li>
+<li class="nav-item">
+    <a href="{{ route('admin.tile-products.3d-visualizer') }}"
+       class="nav-link {{ request()->routeIs('admin.tile-products.3d-visualizer') ? 'active fw-semibold' : '' }}">
+        <i class="bi bi-badge-3d-fill me-2"></i>
+        <span>3D Tile Visualizer</span>
+    </a>
+</li>
+<li class="nav-item">
+    <a href="{{ route('admin.tile-products.3d-visualizer-new') }}"
+       class="nav-link {{ request()->routeIs('admin.tile-products.3d-visualizer-new') ? 'active fw-semibold' : '' }}">
+        <i class="bi bi-badge-3d-fill me-2"></i>
+        <span>3D Tile Visualizer1</span>
+    </a>
+</li>
+<li class="nav-item">
+    <a href="{{ route('admin.bathroom-visualizer.index') }}"
+       class="nav-link {{ request()->routeIs('admin.bathroom-visualizer.*') ? 'active fw-semibold' : '' }}">
+        <i class="bi bi-badge-3d-fill me-2"></i>
+        <span>Bathroom Visualizer</span>
     </a>
 </li>
                     </ul>

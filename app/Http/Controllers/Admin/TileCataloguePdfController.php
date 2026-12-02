@@ -95,8 +95,10 @@ class TileCataloguePdfController extends Controller
         }
 
         // Favicon-sized logo path (place at public/images/pillai-ceramics-favicon.png)
-        $logoPath = public_path('images/pillai-ceramics-favicon.png');
+        $logoPath = public_path('images/favicon.png');
         $logoFile = file_exists($logoPath) ? $logoPath : null;
+        $fulllogoPath = public_path('images/logo.png');
+        $fulllogoFile = file_exists($fulllogoPath) ? $fulllogoPath : null;
 
         try {
             $pdf = Pdf::setOptions([
@@ -108,6 +110,7 @@ class TileCataloguePdfController extends Controller
                 'products'     => $products,
                 'selectedSize' => $selectedSize,
                 'logoFile'     => $logoFile,
+                'fulllogoFile'=>$fulllogoFile,
                 'logoBase64'   => null,
             ])->setPaper('a4', 'portrait');
 

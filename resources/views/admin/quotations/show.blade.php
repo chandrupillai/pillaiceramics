@@ -5,9 +5,22 @@
 @section('content')
 @php
     $company = \App\Models\Company::first();
+    $logoUrl = null;
+
+    if ($company && !empty($company->logo)) {
+        $cleanLogo = ltrim($company->logo, '/');
+        if (\Illuminate\Support\Str::startsWith($cleanLogo, 'storage/')) {
+            $logoUrl = asset($cleanLogo);
+        } elseif (\Illuminate\Support\Str::startsWith($cleanLogo, 'public/')) {
+            $logoUrl = asset('storage/' . \Illuminate\Support\Str::after($cleanLogo, 'public/'));
+        } else {
+            $logoUrl = asset('storage/' . $cleanLogo);
+        }
+    }
+    
 @endphp
 
-<div class="container-fluid px-4 py-3">
+<div class="container-fluid px-4 py-3 quotation-page-wrapper">
     <!-- Action Bar (Hidden when printing) -->
     <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
         <div>
@@ -19,7 +32,7 @@
             </span>
         </div>
         <div>
-            <button onclick="window.print()" class="btn btn-primary me-2">
+            <button type="button" onclick="window.print()" class="btn btn-primary me-2">
                 <i class="bi bi-printer me-1"></i> Print / Download PDF
             </button>
         </div>
@@ -31,14 +44,13 @@
         <div class="top-accent-shape"></div>
 
         <div class="card-body p-4 p-md-5">
-            
-            <!-- Brand Header -->
+
             <!-- Brand Header -->
             <div class="row align-items-center mb-4">
                 <div class="col-7">
                     <div class="d-flex align-items-center gap-3">
-                        @if($company && !empty($company->logo))
-                            <img src="{{ asset('storage/' . $company->logo) }}" alt="{{ $company->company_name ?? 'Logo' }}" class="company-logo">
+                        @if($logoUrl)
+                            <img src="{{ $logoUrl }}" alt="{{ $company->company_name ?? 'Pillai Ceramics' }}" class="company-logo">
                         @else
                             <div class="brand-text">
                                 <h1 class="fw-bold mb-0 text-primary-dark">
@@ -104,14 +116,23 @@
                     </thead>
                     <tbody>
                         @forelse($quotation->items as $index => $item)
+                            @php
+                                $itemImgUrl = null;
+                                if (isset($item->product) && !empty($item->product->image)) {
+                                    $cleanItemImg = ltrim($item->product->image, '/');
+                                    $itemImgUrl = \Illuminate\Support\Str::startsWith($cleanItemImg, 'storage/')
+                                        ? asset($cleanItemImg)
+                                        : asset('storage/' . $cleanItemImg);
+                                }
+                            @endphp
                             <tr>
                                 <td class="text-center fw-semibold">{{ $loop->iteration }}</td>
                                 <td>
                                     <div class="d-flex align-items-center gap-3">
                                         <!-- Image Thumbnail -->
                                         <div class="product-thumb-wrapper">
-                                            @if(isset($item->product) && $item->product->image)
-                                                <img src="{{ asset('storage/' . $item->product->image) }}" alt="Tile Image" class="product-thumb">
+                                            @if($itemImgUrl)
+                                                <img src="{{ $itemImgUrl }}" alt="Tile Image" class="product-thumb">
                                             @else
                                                 <div class="product-thumb-placeholder">
                                                     <i class="bi bi-tile-map text-muted"></i>
@@ -244,6 +265,7 @@
     max-height: 70px;
     max-width: 220px;
     object-fit: contain;
+    display: block;
 }
 
 /* Banner */
@@ -310,69 +332,60 @@
     line-height: 1.6;
 }
 
-/* Print Optimization */
 @media print {
-    body * {
-        visibility: hidden;
-    }
-    #quotation-paper, #quotation-paper * {
-        visibility: visible;
-    }
-    #quotation-paper {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        box-shadow: none !important;
-        border: none !important;
-    }
-    .d-print-none {
-        display: none !important;
-    }
-}
-
-@media print {
-    /* Set page size to A4 with tight margins */
     @page {
         size: A4 portrait;
-        margin: 5mm;
+        margin: 6mm;
     }
 
-    /* Hide surrounding layout elements */
-    body * {
-        visibility: hidden;
-    }
-    
-    body, html {
-        height: 100%;
+    html, body {
+        width: 100%;
+        height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #fff !important;
     }
 
-    /* Target quotation paper and fit everything on 1 page */
-    #quotation-paper, #quotation-paper * {
-        visibility: visible;
+    /* Hide layout chrome cleanly without reserving blank space */
+    header,
+    nav,
+    aside,
+    .navbar,
+    .sidebar,
+    .main-sidebar,
+    .d-print-none {
+        display: none !important;
+    }
+
+    .quotation-page-wrapper,
+    .container-fluid {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
     }
 
     #quotation-paper {
-        position: absolute;
-        left: 0;
-        top: 0;
+        position: static !important;
         width: 100% !important;
-        max-height: 100vh !important;
-        padding: 15px !important; /* Reduced padding from p-5 */
+        max-width: 100% !important;
+        max-height: none !important;
+        margin: 0 !important;
+        padding: 8px 12px !important;
         box-shadow: none !important;
         border: none !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        overflow: hidden;
+        overflow: visible !important;
     }
 
-    /* Compact spacing for single page fitting */
+    #quotation-paper .card-body {
+        padding: 10px 14px !important;
+    }
+
     .quotation-banner {
         margin-bottom: 10px !important;
-        padding: 4px 12px !important;
+        padding: 6px 12px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 
     .customer-info {
@@ -381,36 +394,42 @@
 
     .table-responsive {
         margin-bottom: 10px !important;
+        overflow: visible !important;
     }
 
-    /* Compact table padding */
-    .quotation-table th, 
+    .quotation-table thead {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .quotation-table th,
     .quotation-table td {
-        padding: 4px 8px !important;
+        padding: 5px 8px !important;
         font-size: 0.8rem !important;
     }
 
-    /* Compact image thumbnails */
-    .product-thumb-wrapper {
-        width: 35px !important;
-        height: 35px !important;
+    .grand-total-box {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 
-    /* Hide background accent shapes to clean up page height */
-    .top-accent-shape, 
+    .product-thumb-wrapper {
+        width: 36px !important;
+        height: 36px !important;
+    }
+
+    .company-logo {
+        max-height: 55px !important;
+    }
+
+    .top-accent-shape,
     .bottom-accent-shape {
         display: none !important;
     }
 
-    /* Prevent page breaks across all sections */
-    tr, td, th, .row, .card-body {
+    tr {
         page-break-inside: avoid !important;
         break-inside: avoid !important;
-    }
-
-    /* Hide action buttons and navigation */
-    .d-print-none {
-        display: none !important;
     }
 }
 </style>

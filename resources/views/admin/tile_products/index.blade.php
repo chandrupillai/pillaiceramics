@@ -33,10 +33,10 @@
                 Add Product
             </a>
             <a href="{{ route('admin.tile-products.import.form') }}"
-        class="btn btn-outline-primary btn-sm px-3">
-        <i class="bi bi-file-earmark-arrow-up-fill me-1"></i>
-        Bulk Import CSV
-    </a>
+                class="btn btn-outline-primary btn-sm px-3">
+                <i class="bi bi-file-earmark-arrow-up-fill me-1"></i>
+                Bulk Import CSV
+            </a>
         </div>
     </div>
 
@@ -63,7 +63,7 @@
     <div class="card border-0 shadow-sm rounded-3 mb-3 d-print-none">
         <div class="card-body p-3">
             <form method="GET" action="{{ route('admin.tile-products.index') }}" class="row g-2 align-items-center">
-                <div class="col-12 col-md-4">
+                <div class="col-12 col-md-3">
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-light border-end-0">
                             <i class="bi bi-search text-muted"></i>
@@ -72,7 +72,7 @@
                     </div>
                 </div>
 
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-2">
                     <select name="category_id" class="form-select form-select-sm bg-light">
                         <option value="">All Categories</option>
                         @if(isset($categories))
@@ -85,7 +85,7 @@
                     </select>
                 </div>
 
-                <div class="col-12 col-md-3">
+                <div class="col-12 col-md-2">
                     <select name="type_id" class="form-select form-select-sm bg-light">
                         <option value="">All Types</option>
                         @if(isset($types))
@@ -98,11 +98,24 @@
                     </select>
                 </div>
 
+                <div class="col-12 col-md-3">
+                    <select name="tile_size_id" class="form-select form-select-sm bg-light">
+                        <option value="">All Sizes</option>
+                        @if(isset($sizes))
+                        @foreach($sizes as $size)
+                        <option value="{{ $size->id }}" {{ request('tile_size_id') == $size->id ? 'selected' : '' }}>
+                            {{ $size->name }}
+                        </option>
+                        @endforeach
+                        @endif
+                    </select>
+                </div>
+
                 <div class="col-12 col-md-2 d-flex gap-1">
                     <button type="submit" class="btn btn-sm btn-secondary w-100">
                         <i class="bi bi-funnel-fill me-1"></i> Filter
                     </button>
-                    @if(request()->hasAny(['search', 'category_id', 'type_id']))
+                    @if(request()->hasAny(['search', 'category_id', 'type_id', 'tile_size_id']))
                     <a href="{{ route('admin.tile-products.index') }}" class="btn btn-sm btn-outline-secondary" title="Reset Filters">
                         <i class="bi bi-arrow-counterclockwise"></i>
                     </a>

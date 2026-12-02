@@ -6,7 +6,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h4 class="fw-bold mb-1">Welcome back, {{ Auth::user()->name ?? 'Admin' }} 👋</h4>
-        <p class="text-muted fs-7 mb-0">Live overview of locations, godowns, and user activity.</p>
+        <p class="text-muted fs-7 mb-0">Live overview of locations, godowns, inventory stock, and production companies.</p>
     </div>
     <div>
         <span class="badge bg-light text-dark border px-3 py-2 fs-7">
@@ -15,16 +15,16 @@
     </div>
 </div>
 
-<!-- Dynamic Metric Tiles -->
-<div class="row g-3 mb-4">
+<!-- Row 1: Locations, Godowns, Users & Production Companies -->
+<div class="row g-3 mb-3">
     <!-- Active Locations -->
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3">
+        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3 h-100">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <span class="text-muted fs-7 fw-medium">Active Locations</span>
-                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['active_locations'] }}</h3>
-                    <small class="text-muted fs-8">Out of {{ $stats['total_locations'] }} total</small>
+                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['active_locations'] ?? 0 }}</h3>
+                    <small class="text-muted fs-8">Out of {{ $stats['total_locations'] ?? 0 }} total</small>
                 </div>
                 <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-3 fs-4">
                     <i class="bi bi-geo-alt-fill"></i>
@@ -35,12 +35,12 @@
 
     <!-- Active Godowns -->
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3">
+        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3 h-100">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <span class="text-muted fs-7 fw-medium">Active Godowns</span>
-                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['active_godowns'] }}</h3>
-                    <small class="text-muted fs-8">Out of {{ $stats['total_godowns'] }} total</small>
+                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['active_godowns'] ?? 0 }}</h3>
+                    <small class="text-muted fs-8">Out of {{ $stats['total_godowns'] ?? 0 }} total</small>
                 </div>
                 <div class="bg-info bg-opacity-10 text-info p-3 rounded-3 fs-4">
                     <i class="bi bi-building"></i>
@@ -51,11 +51,11 @@
 
     <!-- Total System Users -->
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3">
+        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3 h-100">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <span class="text-muted fs-7 fw-medium">Total Users</span>
-                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['total_users'] }}</h3>
+                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['total_users'] ?? 0 }}</h3>
                     <small class="text-success fs-8 fw-semibold"><i class="bi bi-check-circle-fill"></i> Registered</small>
                 </div>
                 <div class="bg-success bg-opacity-10 text-success p-3 rounded-3 fs-4">
@@ -65,17 +65,68 @@
         </div>
     </div>
 
-    <!-- Inactive Godowns -->
+    <!-- Total Production Companies -->
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3">
+        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3 h-100">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <span class="text-muted fs-7 fw-medium">Total Stocks </span>
-                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['total_4x2_stock'] }}</h3>
-                    <small class="text-warning fs-8 fw-semibold"><i class="bi bi-exclamation-triangle-fill"></i> Attention Needed</small>
+                    <span class="text-muted fs-7 fw-medium">Production Companies</span>
+                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['total_production_companies'] ?? 0 }}</h3>
+                    <small class="text-primary fs-8 fw-semibold"><i class="bi bi-factory"></i> Manufacturer Brands</small>
+                </div>
+                <div class="bg-secondary bg-opacity-10 text-secondary p-3 rounded-3 fs-4">
+                    <i class="bi bi-buildings-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Row 2: Tile Sizes (4x2, 2x2) & Ramco Products -->
+<div class="row g-3 mb-4">
+    <!-- 4*2 Tiles Stock -->
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted fs-7 fw-medium">4×2 Tiles Stock</span>
+                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['total_4x2_stock'] ?? 0 }}</h3>
+                    <small class="text-warning fs-8 fw-semibold"><i class="bi bi-grid-1x2-fill"></i> 4×2 Inventory Boxes</small>
                 </div>
                 <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-3 fs-4">
                     <i class="bi bi-archive-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2*2 Tiles Stock -->
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted fs-7 fw-medium">2×2 Tiles Stock</span>
+                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['total_2x2_stock'] ?? 0 }}</h3>
+                    <small class="text-info fs-8 fw-semibold"><i class="bi bi-grid-fill"></i> 2×2 Inventory Boxes</small>
+                </div>
+                <div class="bg-info bg-opacity-10 text-info p-3 rounded-3 fs-4">
+                    <i class="bi bi-box-seam-fill"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ramco Products -->
+    <div class="col-12 col-sm-6 col-xl-4">
+        <div class="card card-custom p-3 bg-white border-0 shadow-sm rounded-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted fs-7 fw-medium">Ramco Products</span>
+                    <h3 class="fw-bold mt-1 mb-0">{{ $stats['total_ramco_products'] ?? 0 }}</h3>
+                    <small class="text-danger fs-8 fw-semibold"><i class="bi bi-tags-fill"></i> Ramco Lineup</small>
+                </div>
+                <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-3 fs-4">
+                    <i class="bi bi-layers-fill"></i>
                 </div>
             </div>
         </div>
@@ -163,10 +214,10 @@
         new Chart(locationCtx, {
             type: 'bar',
             data: {
-                labels: '{!! json_encode($locationNames) !!}',
+                labels: @json($locationNames ?? []),
                 datasets: [{
                     label: 'Number of Godowns',
-                    data: '{!! json_encode($godownCounts) !!}',
+                    data: @json($godownCounts ?? []),
                     backgroundColor: '#0d6efd',
                     borderRadius: 6,
                     maxBarThickness: 40
@@ -197,7 +248,7 @@
             data: {
                 labels: ['Active Godowns', 'Inactive Godowns'],
                 datasets: [{
-                    data: ["{{ $stats['active_godowns'] }}", "{{ $stats['inactive_godowns'] }}"],
+                    data: [{{ $stats['active_godowns'] ?? 0 }}, {{ $stats['inactive_godowns'] ?? 0 }}],
                     backgroundColor: ['#198754', '#ffc107'],
                     borderWidth: 0
                 }]

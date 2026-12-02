@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{PageController, SitemapController};
 use App\Http\Controllers\Admin\{AdminAuthController, StaffCustomerController, ShopController, GodownController, DashboardController, TileCategoryController, TileTypeController};
 use App\Http\Controllers\Admin\{UserController, ProductionCompanyController, AdminEnquiryController, QuotationController, TileSizeController, TileProductController, CompanyController};
-use App\Http\Controllers\Admin\{LocationController, DailyOfferController, DailySaleController,TileCataloguePdfController, ProductTypeController};
+use App\Http\Controllers\Admin\{LocationController,BathroomVisualizerController, DailyOfferController, DailySaleController,TileCataloguePdfController, ProductTypeController};
 use App\Http\Controllers\Api\{DealerEnquiryController};
 
 /*
@@ -116,7 +116,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:super_admin,ad
     Route::resource('tile-categories', TileCategoryController::class)->except(['create', 'show']);
     Route::resource('tile-types', TileTypeController::class)->except(['create', 'show']);
     Route::resource('tile-sizes', TileSizeController::class)->except(['create', 'show']);
-
+Route::get('tile-products/3d-visualizer', [TileProductController::class, 'visualizer'])
+        ->name('tile-products.3d-visualizer');
+        Route::get('tile-products/3d-visualizer-new', [TileProductController::class, 'visualizerDemo'])
+        ->name('tile-products.3d-visualizer-new');
     Route::get('/tile-products/print-all', [TileProductController::class, 'printAll'])->name('tile-products.printAll');
     Route::patch('/tile-products/{product}/update-quantity', [TileProductController::class, 'updateQuantity'])->name('tile-products.update-quantity');
     Route::patch('/tile-products/{product}/toggle-display-front', [TileProductController::class, 'toggleDisplayFront'])->name('tile-products.toggle-display-front');
@@ -163,7 +166,11 @@ Route::get('/sales/dealers-by-staff', [DailySaleController::class, 'getDealersBy
     ->name('sales.dealers-by-staff');
 
     
+Route::get('bathroom-visualizer', [BathroomVisualizerController::class, 'index'])
+        ->name('bathroom-visualizer.index');
 
+    Route::get('bathroom-visualizer/tiles', [BathroomVisualizerController::class, 'tiles'])
+        ->name('bathroom-visualizer.tiles');
 
     Route::get('/tile-catalogue-pdf', [TileCataloguePdfController::class, 'index'])
         ->name('tile-catalogue-pdf.index');
