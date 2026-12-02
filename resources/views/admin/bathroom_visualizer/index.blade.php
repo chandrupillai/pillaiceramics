@@ -124,6 +124,7 @@ const SIZES = @json($szs);
 const DEFAULT_CAT_ID = @json($defaultCatId);
 const URL_DATA = @json($resolvedDataUrl);
 const ORIGIN = window.location.origin;
+const BASE_URL = @json(rtrim(url('/'), '/'));   // current site root as Laravel sees it (handles sub-folder installs)
 
 const SLOTS = [
   { key: 'light', label: 'Light (L) wall sq ft',       short: 'L',    fb: '#e8e5de', ph: 'e.g. 50',  defSq: 50,  isWall: true  },
@@ -174,30 +175,40 @@ function matchesSelectedSize(p, szInfo){
 
 function buildImageCandidates(raw){
   if (!raw) return [];
-  const s = String(raw).trim();
+  let s = String(raw).trim().replace(/\\/g, '/');
   if (!s) return [];
-  const list = [];
+  if (/^data:/i.test(s)) return [s];
+
+  // Page is https but the stored URL is http -> upgrade (browsers block mixed content)
+  if (location.protocol === 'https:' && /^http:\/\//i.test(s)) s = 'https://' + s.slice(7);
+
+  const isAbs = /^https?:\/\//i.test(s);
   let path = s;
+  if (isAbs) { try { path = new URL(s).pathname; } catch (e) { path = ''; } }
 
-  if (/^https?:\/\//i.test(s)) {
-    try { path = new URL(s).pathname; } catch (e) { path = ''; }
-  }
-  const clean = path.replace(/^\/+/, '');
-  const base  = clean.split('/').pop();
+  // Remove server-side prefixes that are not part of the public URL
+  let clean = path.replace(/^\/+/, '').replace(/^(public\/|storage\/app\/public\/|app\/public\/)/, '');
+  // If the app lives in a sub-folder, drop that folder when it is already inside the stored path
+  try {
+    const sub = new URL(BASE_URL).pathname.replace(/^\/+|\/+$/g, '');
+    if (sub && clean.startsWith(sub + '/')) clean = clean.slice(sub.length + 1);
+  } catch (e) {}
 
-  if (clean) {
-    if (clean.startsWith('storage/')) {
-      list.push(`${ORIGIN}/${clean}`);
-      list.push(`${ORIGIN}/${clean.replace(/^storage\//, '')}`);
-    } else {
-      list.push(`${ORIGIN}/storage/${clean}`);
-      list.push(`${ORIGIN}/${clean}`);
-    }
-    list.push(`${ORIGIN}/storage/images/${base}`);
-    list.push(`${ORIGIN}/images/${base}`);
-    list.push(`${ORIGIN}/storage/${base}`);
-  }
-  if (/^https?:\/\//i.test(s)) list.push(s);
+  const enc = p => p.split('/').map(seg => { try { return encodeURIComponent(decodeURIComponent(seg)); } catch (e) { return encodeURIComponent(seg); } }).join('/');
+  const noStorage = clean.replace(/^storage\//, '');
+  const base = clean.split('/').pop();
+
+  const paths = clean ? [
+    'storage/' + noStorage, noStorage,
+    'storage/images/' + base, 'images/' + base,
+    'storage/' + base, 'uploads/' + noStorage, 'storage/uploads/' + noStorage
+  ] : [];
+
+  // Try the site root Laravel reports first, then the browser origin
+  const roots = [...new Set([BASE_URL, ORIGIN].filter(Boolean))];
+  const list = [];
+  roots.forEach(root => paths.forEach(p => list.push(`${root}/${enc(p)}`)));
+  if (isAbs) list.push(s);   // original URL last (needs CORS headers if it is another host)
   return [...new Set(list)];
 }
 
@@ -323,7 +334,7 @@ function mapRow(p, szInfo){
     size: rawSize,
     finish: p.finish ?? p.finish_type ?? p.type_name ?? '',
     box: p.box ?? p.pieces_per_box ?? 4,
-    img: p.img ?? p.image_url ?? p.image ?? p.thumbnail ?? null,
+    img: p.img ?? p.image_url ?? p.image ?? p.image_path ?? p.photo ?? p.picture ?? p.tile_image ?? p.thumbnail ?? (Array.isArray(p.images) && p.images[0] ? (p.images[0].url ?? p.images[0].path ?? p.images[0]) : null),
     w, h
   };
 }
@@ -528,7 +539,9 @@ function makeTextureForTile(slotName, tileObj, fallbackColor, done){
     if (idx >= candidates.length) { finalizeCanvas(null, null); return; }
     const url = candidates[idx++];
     const img = new Image();
-    if (!url.startsWith(ORIGIN)) img.crossOrigin = 'anonymous';
+    let sameOrigin = false;
+    try { sameOrigin = new URL(url, location.href).origin === ORIGIN; } catch (e) {}
+    if (!sameOrigin) img.crossOrigin = 'anonymous';
     img.onload = () => {
       try {
         const t = document.createElement('canvas');
